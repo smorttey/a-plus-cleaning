@@ -1,26 +1,61 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+@theme {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
+:root {
+  --primary: #0284c7; /* Sky 600 - Main Brand Color (Blue) */
+  --primary-dark: #0369a1; /* Sky 700 */
+  --secondary: #16a34a; /* Green 600 - Accent/Eco Color */
+  --secondary-dark: #15803d; /* Green 700 */
+  --accent: #f59e0b; /* Amber 500 - Highlights/Stars */
+  
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+/* @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
   }
-}
+} */
+
+/* Enforce Light Mode for now to match typical cleaning site aesthetics (clean/white), 
+   unless user specifically requested Dark Mode support. 
+   Keeping variables ready but defaulting to light structure. */
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom Utilities */
+.container-custom {
+  @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center rounded-full bg-[var(--primary)] px-6 py-3 text-base font-medium text-white shadow-sm transition-colors hover:bg-[var(--primary-dark)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] focus:ring-offset-2;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center rounded-full bg-[var(--secondary)] px-6 py-3 text-base font-medium text-white shadow-sm transition-colors hover:bg-[var(--secondary-dark)] focus:outline-none focus:ring-2 focus:ring-[var(--secondary)] focus:ring-offset-2;
+}
+
+.btn-outline {
+  @apply inline-flex items-center justify-center rounded-full border-2 border-[var(--primary)] px-6 py-3 text-base font-medium text-[var(--primary)] bg-transparent transition-colors hover:bg-[var(--primary)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[var(--primary)] focus:ring-offset-2;
+}
+
+.section-title {
+  @apply text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl mb-4;
+}
+
+.section-subtitle {
+  @apply text-lg text-gray-600 max-w-2xl mx-auto;
 }
