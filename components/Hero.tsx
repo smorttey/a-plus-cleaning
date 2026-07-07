@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import Image from "next/image";
 import { CONTACT_INFO } from "@/lib/data";
 
 export default function Hero() {
@@ -7,9 +8,14 @@ export default function Hero() {
         <section className="relative bg-zinc-900 text-white min-h-[80vh] flex items-center justify-center overflow-hidden">
             {/* Background with Overlay */}
             <div className="absolute inset-0 z-0">
-                {/* Placeholder for Hero Image - using a gradient for now, can perform image generation later or ask user */}
                 <div className="absolute inset-0 bg-gradient-to-r from-zinc-900/90 to-zinc-900/40 z-10"></div>
-                <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1581578731117-104f2a41272c?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center opacity-50"></div>
+                <Image
+                    src="/images/home/20260110_093938.webp"
+                    alt="A+ Cleaning Services"
+                    fill
+                    className="object-cover object-center opacity-55"
+                    priority
+                />
             </div>
 
             <div className="container-custom relative z-20 text-center md:text-left">

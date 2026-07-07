@@ -3,6 +3,7 @@ import Hero from "@/components/Hero";
 import Section from "@/components/ui/Section";
 import { SERVICES, REVIEWS } from "@/lib/data";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function Home() {
   return (
@@ -85,10 +86,12 @@ export default function Home() {
             </ul>
           </div>
           <div className="relative h-[400px] rounded-2xl overflow-hidden shadow-2xl bg-zinc-200">
-            {/* Placeholder for About/Team Image */}
-            <div className="absolute inset-0 bg-zinc-300 flex items-center justify-center text-zinc-500">
-              Image: Team at work
-            </div>
+            <Image
+              src="/images/home/20230923_081352.webp"
+              alt="A+ Cleaning Services team at work"
+              fill
+              className="object-cover object-center animate-fade-in"
+            />
           </div>
         </div>
       </Section>

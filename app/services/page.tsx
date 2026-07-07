@@ -2,6 +2,7 @@
 import Section from "@/components/ui/Section";
 import { SERVICES, CONTACT_INFO } from "@/lib/data";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function ServicesPage() {
     return (
@@ -28,10 +29,18 @@ export default function ServicesPage() {
                             {/* Image Side */}
                             <div className="w-full md:w-1/2">
                                 <div className="relative h-[300px] md:h-[400px] bg-zinc-100 rounded-2xl overflow-hidden shadow-md">
-                                    {/* Placeholder for Service Image */}
-                                    <div className="absolute inset-0 bg-zinc-200 flex items-center justify-center text-zinc-500 font-medium">
-                                        Image: {service.title}
-                                    </div>
+                                    {service.image ? (
+                                        <Image
+                                            src={service.image}
+                                            alt={service.title}
+                                            fill
+                                            className="object-cover object-center"
+                                        />
+                                    ) : (
+                                        <div className="absolute inset-0 bg-zinc-200 flex items-center justify-center text-zinc-500 font-medium">
+                                            Image: {service.title}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
 
@@ -85,6 +94,23 @@ export default function ServicesPage() {
                                         )}
                                     </ul>
                                 </div>
+                                {service.images && service.images.length > 1 && (
+                                    <div className="mb-8">
+                                        <h4 className="text-sm font-semibold text-gray-700 mb-3">Service Gallery:</h4>
+                                        <div className="grid grid-cols-4 gap-2">
+                                            {service.images.slice(1, 5).map((imgUrl, i) => (
+                                                <div key={i} className="relative aspect-square rounded-xl overflow-hidden bg-zinc-100 border border-zinc-200 group">
+                                                    <Image
+                                                        src={imgUrl}
+                                                        alt={`${service.title} showcase ${i + 1}`}
+                                                        fill
+                                                        className="object-cover object-center group-hover:scale-110 transition-transform duration-300"
+                                                    />
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
                                 <a
                                     href={`https://wa.me/${CONTACT_INFO.whatsapp}?text=${encodeURIComponent(`Hi, I'm interested in ${service.title}.`)}`}
                                     className="btn-primary"

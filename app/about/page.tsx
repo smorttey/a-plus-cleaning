@@ -1,6 +1,6 @@
 
 import Section from "@/components/ui/Section";
-import { CONTACT_INFO } from "@/lib/data";
+import { CONTACT_INFO, TEAM_MEMBERS } from "@/lib/data";
 import Link from "next/link";
 import Image from "next/image";
 import { Metadata } from "next";
@@ -27,10 +27,12 @@ export default function AboutPage() {
             <Section>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
                     <div className="relative h-[400px] rounded-2xl overflow-hidden shadow-lg bg-zinc-100">
-                        {/* Placeholder for About Image */}
-                        <div className="absolute inset-0 bg-zinc-200 flex items-center justify-center text-zinc-500">
-                            Staff / Team Image
-                        </div>
+                        <Image
+                            src="/images/team/20231118_091734.webp"
+                            alt="A+ Cleaning Services Team"
+                            fill
+                            className="object-cover object-center"
+                        />
                     </div>
                     <div>
                         <h2 className="section-title">Who We Are</h2>
@@ -80,6 +82,32 @@ export default function AboutPage() {
                     <a href={`https://wa.me/${CONTACT_INFO.whatsapp}`} className="btn-primary">
                         Start with a Free Quote
                     </a>
+                </div>
+            </Section>
+
+            {/* Our Team Section */}
+            <Section>
+                <div className="text-center mb-16">
+                    <h2 className="section-title">Our Team at Work</h2>
+                    <p className="section-subtitle">Dedicated professionals committed to making your space clean and healthy.</p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                    {TEAM_MEMBERS.map((member) => (
+                        <div key={member.id} className="group overflow-hidden rounded-2xl bg-white shadow-sm border border-zinc-100 hover:shadow-md transition-shadow">
+                            <div className="relative aspect-square overflow-hidden bg-zinc-100">
+                                <Image
+                                    src={member.src}
+                                    alt={member.name}
+                                    fill
+                                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                                />
+                            </div>
+                            <div className="p-6 text-center">
+                                <h3 className="font-bold text-gray-900 text-lg">{member.name}</h3>
+                                <p className="text-sm text-zinc-500 mt-1">{member.role}</p>
+                            </div>
+                        </div>
+                    ))}
                 </div>
             </Section>
         </main>

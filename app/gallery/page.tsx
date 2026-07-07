@@ -1,21 +1,44 @@
+"use client";
 
 import Section from "@/components/ui/Section";
-import { CONTACT_INFO } from "@/lib/data";
-import { Metadata } from "next";
-
-export const metadata: Metadata = {
-    title: "Gallery | A+ Cleaning Services",
-    description: "View our portfolio of cleaning projects in Accra. Before and after photos of our work.",
-};
+import { CONTACT_INFO, GALLERY_ITEMS } from "@/lib/data";
+import Image from "next/image";
+import { useState, useEffect } from "react";
 
 export default function GalleryPage() {
-    // Placeholder images array (in a real scenario, this would be a list of actual URLs)
-    const images = Array.from({ length: 9 }).map((_, i) => ({
-        id: i,
-        alt: `Project ${i + 1}`,
-        // Using a reliable placeholder service for now
-        src: `https://placehold.co/600x400/e2e8f0/64748b?text=Clean+Project+${i + 1}`
-    }));
+    const [activeTab, setActiveTab] = useState("All");
+    const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+    const filteredImages = activeTab === "All"
+        ? GALLERY_ITEMS
+        : GALLERY_ITEMS.filter(img => img.category === activeTab);
+
+    // Reset selectedIndex if active tab changes to prevent out of bounds
+    useEffect(() => {
+        setSelectedIndex(null);
+    }, [activeTab]);
+
+    // Handle keypresses for navigation (Esc to close, Left/Right arrow to navigate)
+    useEffect(() => {
+        if (selectedIndex === null) return;
+
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape") {
+                setSelectedIndex(null);
+            } else if (e.key === "ArrowRight") {
+                if (selectedIndex < filteredImages.length - 1) {
+                    setSelectedIndex(selectedIndex + 1);
+                }
+            } else if (e.key === "ArrowLeft") {
+                if (selectedIndex > 0) {
+                    setSelectedIndex(selectedIndex - 1);
+                }
+            }
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [selectedIndex, filteredImages.length]);
 
     return (
         <main>
@@ -23,20 +46,21 @@ export default function GalleryPage() {
                 <div className="container-custom text-center">
                     <h1 className="text-4xl md:text-5xl font-bold mb-4">Our Gallery</h1>
                     <p className="text-xl text-zinc-300 max-w-2xl mx-auto">
-                        A glimpse of our professional cleaning work.
+                        A glimpse of our professional cleaning work across Accra.
                     </p>
                 </div>
             </section>
 
             <Section>
-                {/* Filter Tabs (Static for now) */}
+                {/* Filter Tabs */}
                 <div className="flex flex-wrap justify-center gap-2 mb-12">
-                    {["All", "Residential", "Office", "Construction", "Fumigation"].map((tab, idx) => (
+                    {["All", "Residential", "Office", "Construction", "Fumigation"].map((tab) => (
                         <button
                             key={tab}
-                            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${idx === 0
-                                ? "bg-[var(--primary)] text-white"
-                                : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                            onClick={() => setActiveTab(tab)}
+                            className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-200 cursor-pointer ${activeTab === tab
+                                ? "bg-[var(--primary)] text-white shadow-md shadow-blue-500/20"
+                                : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900"
                                 }`}
                         >
                             {tab}
@@ -46,22 +70,106 @@ export default function GalleryPage() {
 
                 {/* Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {images.map((img) => (
-                        <div key={img.id} className="group relative aspect-video bg-zinc-100 rounded-xl overflow-hidden cursor-pointer">
-                            {/* Next Image would be better here, but standard img for simple placeholder handling */}
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
+                    {filteredImages.map((img, idx) => (
+                        <div 
+                            key={img.id} 
+                            onClick={() => setSelectedIndex(idx)}
+                            className="group relative aspect-video bg-zinc-100 rounded-xl overflow-hidden shadow-sm border border-zinc-100 cursor-pointer"
+                        >
+                            <Image
                                 src={img.src}
                                 alt={img.alt}
-                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                                loading="lazy"
+                                fill
+                                className="object-cover transition-transform duration-500 group-hover:scale-105"
+                                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                             />
-                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                <span className="text-white font-medium px-4 py-2 border border-white rounded-full">View</span>
+                            {/* Hover info overlay */}
+                            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-zinc-950/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                                <span className="text-white font-bold text-lg">{img.alt}</span>
+                                <span className="text-zinc-300 text-sm mt-1">{img.category}</span>
                             </div>
                         </div>
                     ))}
                 </div>
+
+                {/* Empty State */}
+                {filteredImages.length === 0 && (
+                    <div className="text-center py-12">
+                        <p className="text-zinc-500">No images available for this category yet.</p>
+                    </div>
+                )}
+
+                {/* Lightbox Modal */}
+                {selectedIndex !== null && filteredImages[selectedIndex] && (
+                    <div 
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm transition-opacity duration-300"
+                        onClick={() => setSelectedIndex(null)}
+                    >
+                        {/* Close Button */}
+                        <button 
+                            className="absolute top-6 right-6 text-white hover:text-zinc-300 p-2.5 rounded-full bg-zinc-900/60 transition-colors z-50 cursor-pointer"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedIndex(null);
+                            }}
+                            aria-label="Close lightbox"
+                        >
+                            <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+
+                        {/* Prev Button */}
+                        <button 
+                            className="absolute left-6 text-white hover:text-zinc-300 p-3 rounded-full bg-zinc-900/60 transition-colors z-50 cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                if (selectedIndex > 0) setSelectedIndex(selectedIndex - 1);
+                            }}
+                            disabled={selectedIndex === 0}
+                            aria-label="Previous image"
+                        >
+                            <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                            </svg>
+                        </button>
+
+                        {/* Next Button */}
+                        <button 
+                            className="absolute right-6 text-white hover:text-zinc-300 p-3 rounded-full bg-zinc-900/60 transition-colors z-50 cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                if (selectedIndex < filteredImages.length - 1) setSelectedIndex(selectedIndex + 1);
+                            }}
+                            disabled={selectedIndex === filteredImages.length - 1}
+                            aria-label="Next image"
+                        >
+                            <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+
+                        {/* Image & Caption Container */}
+                        <div 
+                            className="relative max-w-4xl max-h-[80vh] w-full h-full flex flex-col items-center justify-center"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <div className="relative w-full h-full">
+                                <Image
+                                    src={filteredImages[selectedIndex].src}
+                                    alt={filteredImages[selectedIndex].alt}
+                                    fill
+                                    className="object-contain"
+                                    priority
+                                />
+                            </div>
+                            <div className="text-center mt-4 text-white">
+                                <p className="text-xl font-bold">{filteredImages[selectedIndex].alt}</p>
+                                <p className="text-sm text-zinc-400 mt-1">{filteredImages[selectedIndex].category} Cleaning</p>
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 <div className="mt-16 text-center">
                     <p className="text-gray-600 mb-4">Want to see more of our recent work?</p>
